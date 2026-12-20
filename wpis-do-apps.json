@@ -1,0 +1,53 @@
+{
+  "id": "speedtest",
+  "name": "Speedtest by Paker",
+  "nameEn": "Speedtest by Paker",
+  "repo": "jkusa87-art/Speedtest-by-Paker",
+  "asset": "Speedtest-Windows.exe",
+  "silentArgs": "/S",
+  "uninstallKey": "PakerSpeedtest",
+  "exe": "Speedtest by Paker.exe",
+  "icon": "https://jkusa87-art.github.io/img/speedtest.png",
+  "page": "https://jkusa87-art.github.io/Speedtest-by-Paker/",
+  "web": "https://jkusa87-art.github.io/Speedtest-by-Paker/",
+  "android": {
+    "package": "io.github.jkusa87art.speedtest",
+    "asset": "Speedtest-Android.apk"
+  },
+  "about": {
+    "pl": "Test prędkości internetu: pobieranie, wysyłanie, opóźnienie i drgania (jitter), do tego ping do wybranych serwerów, sprawdzanie DNS i adresu IP oraz historia wyników. Na komputerze także trasa (traceroute).",
+    "en": "Internet speed test: download, upload, latency and jitter, plus ping to chosen servers, DNS and IP address checks and a results history. On the computer also traceroute.",
+    "de": "Internet-Geschwindigkeitstest: Download, Upload, Latenz und Jitter, dazu Ping zu gewählten Servern, DNS- und IP-Prüfung und Ergebnisverlauf. Am Computer auch Traceroute.",
+    "fr": "Test de débit internet : téléchargement, envoi, latence et gigue, plus ping vers des serveurs choisis, vérification DNS et IP et historique des résultats. Sur ordinateur aussi traceroute.",
+    "es": "Test de velocidad de internet: descarga, subida, latencia y jitter, además de ping a servidores elegidos, comprobación de DNS e IP e historial de resultados. En el ordenador también traceroute.",
+    "it": "Test di velocità di internet: download, upload, latenza e jitter, più ping a server scelti, controllo di DNS e IP e cronologia dei risultati. Sul computer anche traceroute.",
+    "pt": "Teste de velocidade da internet: download, upload, latência e jitter, além de ping para servidores escolhidos, verificação de DNS e IP e histórico de resultados. No computador também traceroute.",
+    "nl": "Internetsnelheidstest: downloaden, uploaden, latentie en jitter, plus ping naar gekozen servers, DNS- en IP-controle en resultatengeschiedenis. Op de computer ook traceroute.",
+    "cs": "Test rychlosti internetu: stahování, odesílání, odezva a jitter, k tomu ping na vybrané servery, kontrola DNS a IP adresy a historie výsledků. Na počítači také traceroute.",
+    "sk": "Test rýchlosti internetu: sťahovanie, odosielanie, odozva a jitter, k tomu ping na vybrané servery, kontrola DNS a IP adresy a história výsledkov. Na počítači aj traceroute.",
+    "uk": "Тест швидкості інтернету: завантаження, відправлення, затримка та джитер, а також пінг до вибраних серверів, перевірка DNS і IP та історія результатів. На комп’ютері також traceroute.",
+    "ru": "Тест скорости интернета: загрузка, отправка, задержка и джиттер, а также пинг до выбранных серверов, проверка DNS и IP и история результатов. На компьютере также traceroute.",
+    "tr": "İnternet hız testi: indirme, yükleme, gecikme ve jitter; ayrıca seçilen sunuculara ping, DNS ve IP kontrolü ile sonuç geçmişi. Bilgisayarda traceroute da var.",
+    "zh": "网速测试：下载、上传、延迟和抖动，另有对所选服务器的 ping、DNS 与 IP 检查以及结果历史。电脑版还支持路由追踪（traceroute）。"
+  },
+  "platforms": {
+    "pl": "Windows · Android · Linux · przeglądarka",
+    "en": "Windows · Android · Linux · web",
+    "de": "Windows · Android · Linux · Web",
+    "fr": "Windows · Android · Linux · web",
+    "es": "Windows · Android · Linux · web",
+    "it": "Windows · Android · Linux · web",
+    "pt": "Windows · Android · Linux · web",
+    "nl": "Windows · Android · Linux · web",
+    "cs": "Windows · Android · Linux · prohlížeč",
+    "sk": "Windows · Android · Linux · prehliadač",
+    "uk": "Windows · Android · Linux · браузер",
+    "ru": "Windows · Android · Linux · браузер",
+    "tr": "Windows · Android · Linux · tarayıcı",
+    "zh": "Windows · Android · Linux · 网页版"
+  },
+  "downloads": {
+    "linux": "Speedtest-Linux.AppImage"
+  },
+  "category": "narzedzia"
+}
