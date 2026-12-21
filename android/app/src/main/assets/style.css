@@ -152,3 +152,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .htab td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .htab th:first-child,.htab td:first-child{text-align:left}
 .htab small{color:var(--mut)}
+
+/* PakerSoft: kontrast i czytelność sterowania */
+:root[data-theme="light"] { --acc:#1556a5; --mut:#475569; }
+:root[data-theme="light"] .btn.pri, :root[data-theme="light"] .vtab.on,
+:root[data-theme="light"] .seg button.on, :root[data-theme="light"] .chip.on { color:#fff; }
