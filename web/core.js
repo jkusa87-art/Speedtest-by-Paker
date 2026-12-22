@@ -53,13 +53,14 @@
       const t = performance.now() - t0;
       if (!tWarm && t >= warm) { tWarm = t; bytesAtWarm = bytes; }
       series.push({ t, mbps: mbps(bytes, t) });
-      if (o.onProgress) o.onProgress({ t, frac: Math.min(1, t / dur), mbps: tWarm ? mbps(bytes - bytesAtWarm, t - tWarm) : mbps(bytes, t) });
+      if (o.onProgress) o.onProgress({ t, frac: Math.min(1, t / dur), mbps: tWarm && t - tWarm >= 600 ? mbps(bytes - bytesAtWarm, t - tWarm) : mbps(bytes, t) }); // tuż po rozgrzewce okno jest za krótkie i pokazywałoby 0,00
       if (t >= dur) ctl.abort();
     }, 200);
     const worker = async () => {
       while (!ctl.signal.aborted) {
         try {
           const r = await fetch(BASE + '/__down?bytes=' + (o.chunk || 25000000) + '&r=' + Math.random().toString(36).slice(2), { cache: 'no-store', signal: ctl.signal });
+          if (!r.ok || !r.body) throw new Error('http-' + r.status);
           const rd = r.body.getReader();
           for (;;) { const x = await rd.read(); if (x.done) break; bytes += x.value.length; }
         } catch (e) { if (ctl.signal.aborted) break; throw e; }
@@ -91,7 +92,7 @@
         const t = performance.now() - t0, b = total();
         if (!tWarm && t >= warm) { tWarm = t; bytesAtWarm = b; }
         series.push({ t, mbps: mbps(b, t) });
-        if (o.onProgress) o.onProgress({ t, frac: Math.min(1, t / dur), mbps: tWarm ? mbps(b - bytesAtWarm, t - tWarm) : mbps(b, t) });
+        if (o.onProgress) o.onProgress({ t, frac: Math.min(1, t / dur), mbps: tWarm && t - tWarm >= 600 ? mbps(b - bytesAtWarm, t - tWarm) : mbps(b, t) });
         if (t >= dur) finish();
       }, 200);
       if (o.signal) o.signal.addEventListener('abort', () => finish(new DOMException('Aborted', 'AbortError')));
@@ -135,7 +136,7 @@
     cloudflare: { name: 'Cloudflare 1.1.1.1', url: 'https://cloudflare-dns.com/dns-query' },
     google: { name: 'Google 8.8.8.8', url: 'https://dns.google/resolve' },
   };
-  const TYPES = { A: 1, AAAA: 28, MX: 15, TXT: 16, NS: 2, CNAME: 5 };
+  const TYPES = { A: 1, AAAA: 28, MX: 15, TXT: 16, NS: 2, CNAME: 5, PTR: 12 };
   const validName = (h) => typeof h === 'string' && h.length <= 253 && /^(?=.{1,253}$)([A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?\.)*[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?\.?$/.test(h);
   async function dohQuery(resolver, name, type, signal) {
     const r0 = RESOLVERS[resolver]; if (!r0 || !validName(name) || !TYPES[type]) throw new Error('bad-query');
@@ -145,6 +146,44 @@
     const j = await r.json(), ms = performance.now() - t0;
     return { ms, status: j.Status, answers: (j.Answer || []).map((a) => ({ name: a.name, type: a.type, ttl: a.TTL, data: String(a.data) })) };
   }
+  /* ---------- do kogo należy adres (publiczne rejestry: Team Cymru i PTR przez DNS) ---------- */
+  const isV4 = (h) => /^\d{1,3}(\.\d{1,3}){3}$/.test(h) && h.split('.').every((x) => +x <= 255);
+  function v6hex(h) { // pełny zapis IPv6: 32 cyfry szesnastkowe
+    if (typeof h !== 'string' || !/^[0-9a-f:]{2,39}$/i.test(h) || (h.match(/::/g) || []).length > 1 || /:::/.test(h)) return null;
+    const p = h.split('::'), a = p[0] ? p[0].split(':') : [], b = p.length > 1 && p[1] ? p[1].split(':') : [], gap = 8 - a.length - b.length;
+    if (p.length > 1 ? gap < 1 : gap !== 0) return null;
+    const all = a.concat(Array(p.length > 1 ? gap : 0).fill('0'), b); if (!all.every((x) => /^[0-9a-f]{1,4}$/i.test(x))) return null;
+    return all.map((x) => x.padStart(4, '0')).join('').toLowerCase();
+  }
+  const isIp = (h) => isV4(h) || !!v6hex(h);
+  function isPrivate(ip) {
+    if (isV4(ip)) { const [a, b] = ip.split('.').map(Number); return a === 10 || a === 127 || a === 0 || a >= 224 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b < 32) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b < 128); }
+    const h = v6hex(ip); return !h || /^(0{31}[01]|f[cdef])/.test(h);
+  }
+  const reversed = (ip) => (isV4(ip) ? ip.split('.').reverse().join('.') : v6hex(ip).split('').reverse().join('.'));
+  const HOSTING = /amazon|aws|google cloud|google-cloud|microsoft|azure|digitalocean|linode|akamai|hetzner|ovh|contabo|vultr|choopa|constant company|m247|datacamp|cdn77|leaseweb|cloudflare|oracle|alibaba|tencent|hostinger|scaleway|ionos|packethub|clouvider|tzulo|quadranet|psychz|worldstream|nord|proton|mullvad|surfshark|expressvpn|hosting|data ?cent|server|vps|vpn/i;
+  const txt = (s) => String(s).replace(/^"|"$/g, '').replace(/" "/g, '');
+  async function many(q) { try { return (await q).answers; } catch (e) { return []; } }
+  async function lookupIp(ip, signal) {
+    if (!isIp(ip)) throw new Error('bad-query'); if (isPrivate(ip)) return { ip, local: true };
+    const rev = reversed(ip), [o, p] = await Promise.all([dohQuery('cloudflare', rev + (isV4(ip) ? '.origin.asn.cymru.com' : '.origin6.asn.cymru.com'), 'TXT', signal), many(dohQuery('cloudflare', rev + (isV4(ip) ? '.in-addr.arpa' : '.ip6.arpa'), 'PTR', signal))]);
+    const r = { ip, host: (p.filter((a) => a.type === 12)[0] || { data: '' }).data.replace(/\.$/, '') }, best = o.answers.filter((a) => a.type === 16).map((a) => txt(a.data).split('|').map((x) => x.trim())).sort((a, b) => +String(b[1]).split('/')[1] - +String(a[1]).split('/')[1])[0];
+    if (best) { r.asn = best[0].split(' ')[0]; r.net = best[1]; r.country = best[2]; r.registry = best[3]; r.since = best[4]; }
+    if (/^\d{1,10}$/.test(r.asn || '')) { const n = (await many(dohQuery('cloudflare', 'AS' + r.asn + '.asn.cymru.com', 'TXT', signal))).filter((a) => a.type === 16)[0]; if (n) r.owner = txt(n.data).split('|').slice(4).join('|').trim().replace(/,\s*[A-Z]{2}$/, ''); }
+    r.hosting = HOSTING.test(r.owner || '') || HOSTING.test(r.host || ''); return r;
+  }
+  /* z „https://sklep.pl/koszyk” robi „sklep.pl” */
+  function hostOf(s) { s = String(s || '').trim(); const m = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]+)/i.exec(s); s = m ? m[1].replace(/^[^@]*@/, '') : s.replace(/[/?#].*$/, ''); if (/^\[.*\](:\d+)?$/.test(s)) s = s.replace(/^\[|\](:\d+)?$/g, ''); else if (!v6hex(s)) s = s.replace(/:\d+$/, ''); if (isIp(s)) return s; try { s = new URL('http://' + s).hostname; } catch (e) { return ''; } return validName(s) && s.includes('.') ? s.replace(/\.$/, '') : ''; }
+  async function lookupHost(name, signal) {
+    const get = (t) => many(dohQuery('cloudflare', name, t, signal)).then((l) => l.filter((a) => a.type === TYPES[t]).map((a) => a.data.replace(/\.$/, '')));
+    const first = await dohQuery('cloudflare', name, 'A', signal); if (first.status === 3) return { name, missing: true };
+    const root = name.replace(/^www\./, ''), up = (t) => many(dohQuery('cloudflare', root, t, signal)).then((l) => l.filter((a) => a.type === TYPES[t]).map((a) => a.data.replace(/\.$/, '')));
+    const [v6, mx, ns] = await Promise.all([get('AAAA'), up('MX'), up('NS')]), ips = first.answers.filter((a) => a.type === 1).map((a) => a.data).concat(v6);
+    return { name, ips, mx: mx.map((x) => x.replace(/^\d+\s+/, '')).filter(Boolean), ns, owner: ips.length ? await lookupIp(ips[0], signal).catch(() => null) : null };
+  }
+  /* skala licznika: na początku dokładna, dalej coraz rzadsza – 0..1 dla wskazówki */
+  const DIAL = [0, 5, 10, 50, 100, 250, 500, 1000];
+  function dial(v) { if (!(v > 0)) return 0; const last = DIAL.length - 1; if (v >= DIAL[last]) return 1; let i = 0; while (v >= DIAL[i + 1]) i++; return (i + (v - DIAL[i]) / (DIAL[i + 1] - DIAL[i])) / last; }
   const RCODE = { 0: 'NOERROR', 1: 'FORMERR', 2: 'SERVFAIL', 3: 'NXDOMAIN', 4: 'NOTIMP', 5: 'REFUSED' };
 
   /* ---------- desktop: nazwy hostów i wynik polecenia ping ---------- */
@@ -165,5 +204,5 @@
     return ['date,download_mbps,upload_mbps,latency_ms,jitter_ms,server'].concat(history.map((h) => [new Date(h.t).toISOString(), h.down, h.up, h.lat, h.jit, h.server || ''].map(q).join(','))).join('\r\n') + '\r\n';
   }
 
-  return { setBase, getBase, median, percentile, jitter, mbps, fmtSpeed, fmtMs, latency, download, upload, httpPing, dohQuery, RESOLVERS, TYPES, RCODE, validName, validHost, parsePing, csv, readMeta };
+  return { setBase, getBase, median, percentile, jitter, mbps, fmtSpeed, fmtMs, latency, download, upload, httpPing, dohQuery, RESOLVERS, TYPES, RCODE, validName, validHost, parsePing, csv, readMeta, isIp, isPrivate, v6hex, hostOf, lookupIp, lookupHost, dial, DIAL };
 });

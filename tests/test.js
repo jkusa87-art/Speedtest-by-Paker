@@ -73,6 +73,20 @@ const I = require('../shared/i18n.js');
   await assert.rejects(S.dohQuery('evil', 'example.com', 'A'), /bad-query/);
   await assert.rejects(S.dohQuery('google', 'example.com', 'ANY'), /bad-query/);
 
+  // licznik, adresy i właściciel sieci (odpowiedzi DNS podstawione)
+  assert.strictEqual(S.dial(0), 0); assert.strictEqual(S.dial(5000), 1); assert.ok(S.dial(5) < S.dial(60) && S.dial(60) < S.dial(300)); assert.strictEqual(S.dial(NaN), 0);
+  assert.strictEqual(S.v6hex('2606:4700::1111'), '26064700000000000000000000001111'); for (const b of ['1::2::3', ':::', '12345::', '1:2:3']) assert.strictEqual(S.v6hex(b), null, b);
+  assert.ok(S.isPrivate('192.168.1.5') && S.isPrivate('100.64.0.1') && S.isPrivate('::1') && !S.isPrivate('8.8.8.8') && !S.isPrivate('2606:4700::1111'));
+  assert.strictEqual(S.hostOf('https://user:x@www.sklep.pl:8443/koszyk?a=1'), 'www.sklep.pl'); assert.strictEqual(S.hostOf('sklep.pl/a'), 'sklep.pl'); assert.strictEqual(S.hostOf('[2606:4700::1111]:53'), '2606:4700::1111'); assert.strictEqual(S.hostOf('8.8.8.8'), '8.8.8.8');
+  assert.strictEqual(S.hostOf('żółw.pl'), 'xn--w-uga1v8h.pl'); for (const b of ['', 'a b', 'localhost', '-x', '<b>.pl']) assert.strictEqual(S.hostOf(b), '', b);
+  const real = global.fetch, dns = { '8.8.8.8.origin.asn.cymru.com TXT': [[16, '"15169 | 8.8.0.0/16 | US | arin | 2000-01-01"'], [16, '"15169 | 8.8.8.0/24 | US | arin | 2023-12-28"']], '8.8.8.8.in-addr.arpa PTR': [[12, 'dns.google.']], 'AS15169.asn.cymru.com TXT': [[16, '"15169 | US | arin | 2000-03-30 | GOOGLE - Google LLC, US"']], 'www.sklep.pl A': [[5, 'sklep.pl.'], [1, '8.8.8.8']], 'sklep.pl MX': [[15, '10 poczta.sklep.pl.']], 'sklep.pl NS': [[2, 'ns1.sklep.pl.']] };
+  global.fetch = async (u) => { const q = new URL(u).searchParams, k = q.get('name') + ' ' + q.get('type'); return { ok: true, json: async () => ({ Status: k.startsWith('nie-ma') ? 3 : 0, Answer: (dns[k] || []).map(([type, data]) => ({ name: q.get('name'), type, TTL: 60, data })) }) }; };
+  try {
+    const o = await S.lookupIp('8.8.8.8'); assert.strictEqual(o.owner, 'GOOGLE - Google LLC'); assert.strictEqual(o.net, '8.8.8.0/24'); assert.strictEqual(o.host, 'dns.google'); assert.strictEqual(o.country, 'US');
+    assert.deepStrictEqual(await S.lookupIp('10.0.0.1'), { ip: '10.0.0.1', local: true }); await assert.rejects(S.lookupIp('x'), /bad-query/);
+    const h = await S.lookupHost('www.sklep.pl'); assert.deepStrictEqual([h.ips, h.mx, h.ns, h.owner.asn], [['8.8.8.8'], ['poczta.sklep.pl'], ['ns1.sklep.pl'], '15169']); assert.strictEqual((await S.lookupHost('nie-ma.pl')).missing, true);
+  } finally { global.fetch = real; }
+
   // tłumaczenia
   for (const [k, v] of Object.entries(I.D)) {
     assert.strictEqual(v.length, 13, k);

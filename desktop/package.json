@@ -1,6 +1,6 @@
 {
   "name": "speedtest-by-paker",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "description": "Speedtest by Paker — checks how fast your internet is",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -21,6 +21,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "site.js",
       "app/**/*",
       "build/icon.png",
       "icon.png"

@@ -24,6 +24,9 @@
     { id: 'cf', name: 'Cloudflare', url: 'https://speed.cloudflare.com/__down?bytes=0' },
     { id: 'gg', name: 'Google DNS', url: 'https://dns.google/' },
   ];
+  /* licznik: łuk 240°, środek (160,150) */
+  const polar = (f, r) => { const a = (-120 + 240 * f - 90) * Math.PI / 180; return [+(160 + r * Math.cos(a)).toFixed(1), +(150 + r * Math.sin(a)).toFixed(1)]; };
+  const arc = (a, b) => { const [x, y] = polar(a, 128), [c, d] = polar(b, 128); return `M${x} ${y}A128 128 0 ${b - a > 0.75 ? 1 : 0} 1 ${c} ${d}`; };
   $('#app').innerHTML = `
   <header>
     <img class="logo" src="icon.png" alt="">
@@ -33,6 +36,7 @@
   </header>
   <nav class="tabsbar" role="tablist">
     <button class="mtab on" id="tabTest" role="tab" aria-selected="true">${T('Test')}</button>
+    <button class="mtab" id="tabIp" role="tab" aria-selected="false">${T('Adres IP')}</button>
     <button class="mtab" id="tabDns" role="tab" aria-selected="false">DNS</button>
     <button class="mtab" id="tabPing" role="tab" aria-selected="false">Ping</button>
     <button class="mtab" id="tabHist" role="tab" aria-selected="false">${T('Historia')}</button>
@@ -40,6 +44,10 @@
 
   <div class="page" id="pgTest">
     <section class="card" style="grid-column:1/-1"><div class="pad">
+      <div class="testgrid"><div class="dialbox">
+      <svg id="dial" viewBox="0 0 320 226" role="img" aria-label="${T('Licznik prędkości')}"><path class="dbg" d="${arc(0, 1)}"/><path class="dfg" id="dialArc" d="${arc(0, 1)}" pathLength="1000" stroke-dasharray="0 1000"/>${S.DIAL.map((v, i) => { const [x, y] = polar(i / (S.DIAL.length - 1), 96), [a, b] = polar(i / (S.DIAL.length - 1), 117), [c, d] = polar(i / (S.DIAL.length - 1), 110); return `<line class="dt" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><text x="${x}" y="${y + 4}">${v}</text>`; }).join('')}<g id="needle"><path d="M154 150 160 54 166 150z"/></g><circle class="hub" cx="160" cy="150" r="11"/></svg>
+      <div class="dval"><b id="dialV">–</b> <span>Mb/s</span></div><div class="note" id="tPhase" aria-live="polite"></div>
+      </div><div class="testside">
       <div class="gauges">
         <div class="gauge" id="gDown"><span class="gl">${T('Pobieranie')}</span><b class="v">–</b><span class="u">Mb/s</span></div>
         <div class="gauge" id="gUp"><span class="gl">${T('Wysyłanie')}</span><b class="v">–</b><span class="u">Mb/s</span></div>
@@ -47,7 +55,6 @@
         <div class="gauge" id="gJit"><span class="gl">${T('Drgania (jitter)')}</span><b class="v">–</b><span class="u">ms</span></div>
       </div>
       <svg id="chart" viewBox="0 0 600 110" preserveAspectRatio="none" role="img" aria-label="${T('Wykres prędkości')}"><polyline id="chartLine" fill="none" stroke="var(--acc)" stroke-width="2" points=""/></svg>
-      <div class="note" id="tPhase" style="padding:6px 0" aria-live="polite"></div>
       <div class="row">
         <button class="btn pri" id="tStart">${T('Rozpocznij test')}</button>
         <button class="btn danger" id="tStop" hidden>${T('Stop')}</button>
@@ -55,9 +62,19 @@
           <option value="5">${T('Szybki (5 s)')}</option><option value="8" selected>${T('Normalny (8 s)')}</option><option value="15">${T('Dokładny (15 s)')}</option></select>
         <label class="chk"><input type="checkbox" id="tUp" checked> ${T('Mierz także wysyłanie')}</label>
       </div>
+      </div></div>
       <div id="tErr" class="bad" hidden></div>
       <div class="note" id="tInfo" style="padding:8px 0 0"></div>
       <div class="note" style="padding:4px 0 0">${T('Test pobiera i wysyła dane – przy łączu komórkowym może to zużyć sto megabajtów lub więcej.')}</div>
+    </div></section>
+  </div>
+
+  <div class="page" id="pgIp" hidden>
+    <section class="card"><h2>${T('Twój adres IP')}<span class="sp"></span><button class="btn sm" id="iMine">${T('Sprawdź')}</button></h2><div class="pad" id="iMe"><div class="empty">${T('Naciśnij „Sprawdź”, aby zobaczyć, co o Twoim adresie widzą strony internetowe.')}</div></div></section>
+    <section class="card"><h2>${T('Sprawdź adres IP albo stronę')}</h2><div class="pad">
+      <form class="row" id="iForm"><input type="text" id="iQ" placeholder="allegro.pl, 8.8.8.8" aria-label="${T('Sprawdź adres IP albo stronę')}" maxlength="300" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button class="btn pri" id="iGo">${T('Sprawdź')}</button></form>
+      <div id="iErr" class="bad" hidden></div><div id="iOut" aria-live="polite"></div>
+      <div class="note" style="padding:10px 0 0">${T('Adres IP wskazuje dostawcę i przybliżoną okolicę, czasem z dużym błędem. Nie pokazuje konkretnej osoby ani adresu domowego.')}</div>
     </div></section>
   </div>
 
@@ -93,7 +110,7 @@
     <section class="card" style="grid-column:1/-1"><h2>${T('Historia')} <span class="sp"></span><button class="btn sm" id="hCsv">${T('Eksport CSV')}</button><button class="btn sm danger" id="hClear">${T('Wyczyść')}</button></h2><div class="pad">
       <div class="note" id="hSum" style="padding:0 0 8px"></div><div id="hList"></div></div></section>
   </div>
-  <div class="foot">${T('Program łączy się z internetem tylko na czas testu (serwery Cloudflare).')} <a href="https://jkusa87-art.github.io/" target="_blank" rel="noopener">${T('Program z rodziny Paker')}</a></div>`;
+  <div class="foot">${T('Program łączy się z internetem tylko na czas testu lub sprawdzania adresu.')} <a href="https://jkusa87-art.github.io/" target="_blank" rel="noopener">${T('Program z rodziny Paker')}</a></div>`;
 
   let toastTimer = 0;
   function toast(msg) {
@@ -103,7 +120,7 @@
   $('#lang').onchange = () => { store.set('lang', $('#lang').value); location.reload(); };
 
   /* ====================== zakładki ====================== */
-  const TABS = { Test: 'pgTest', Dns: 'pgDns', Ping: 'pgPing', Hist: 'pgHist' };
+  const TABS = { Test: 'pgTest', Ip: 'pgIp', Dns: 'pgDns', Ping: 'pgPing', Hist: 'pgHist' };
   function showTab(k) {
     for (const [n, pg] of Object.entries(TABS)) { $('#tab' + n).classList.toggle('on', n === k); $('#tab' + n).setAttribute('aria-selected', n === k); $('#' + pg).hidden = n !== k; }
     if (k === 'Hist') renderHist();
@@ -113,7 +130,9 @@
   /* ====================== test prędkości ====================== */
   let ctl = null, series = [];
   const gv = (id, v, dec) => { $('#' + id + ' .v').textContent = v; };
-  const setSpeed = (id, v) => { gv(id, S.fmtSpeed(v)); };
+  const setDial = (v) => { const f = S.dial(v); $('#needle').style.transform = 'rotate(' + (-120 + 240 * f) + 'deg)'; $('#dialArc').setAttribute('stroke-dasharray', Math.round(f * 1000) + ' 1000'); $('#dialV').textContent = v == null ? '–' : S.fmtSpeed(v); };
+  const setSpeed = (id, v) => { gv(id, S.fmtSpeed(v)); setDial(v); };
+  setDial(null);
   function drawChart() {
     if (series.length < 2) { $('#chartLine').setAttribute('points', ''); return; }
     const tmax = series[series.length - 1].t || 1, vmax = Math.max.apply(null, series.map((p) => p.v)) * 1.15 || 1;
@@ -127,7 +146,7 @@
   const live = (id) => { for (const g of document.querySelectorAll('.gauge')) g.classList.toggle('live', g.id === id); };
 
   async function runTest() {
-    tErr(''); ctl = new AbortController(); setRunning(true); series = []; drawChart();
+    tErr(''); ctl = new AbortController(); setRunning(true); series = []; drawChart(); setDial(null);
     for (const id of ['gDown', 'gUp', 'gLat', 'gJit']) gv(id, '–');
     $('#tInfo').textContent = '';
     const dur = (parseInt($('#tDur').value, 10) || 8) * 1000, withUp = $('#tUp').checked, rec = { t: Date.now(), down: null, up: null, lat: null, jit: null, server: '' };
@@ -144,11 +163,11 @@
       const d = await S.download({ durationMs: dur, signal: ctl.signal, onProgress: (p) => { setSpeed('gDown', p.mbps); series.push({ t: p.t, v: p.mbps }); drawChart(); } });
       rec.down = +d.mbps.toFixed(2); setSpeed('gDown', d.mbps);
       if (withUp) {
-        $('#tPhase').textContent = T('Pomiar wysyłania…'); live('gUp'); series = [];
+        setDial(0); $('#tPhase').textContent = T('Pomiar wysyłania…'); live('gUp'); series = [];
         const u = await S.upload({ durationMs: dur, signal: ctl.signal, onProgress: (p) => { setSpeed('gUp', p.mbps); series.push({ t: p.t, v: p.mbps }); drawChart(); } });
         rec.up = +u.mbps.toFixed(2); setSpeed('gUp', u.mbps);
       }
-      $('#tPhase').textContent = T('Gotowe');
+      $('#tPhase').textContent = T('Gotowe'); setDial(rec.down);
       const h = store.get('hist', []); h.unshift(rec); store.set('hist', h.slice(0, 100));
     } catch (e) {
       if (ctl.signal.aborted || (e && e.name === 'AbortError')) $('#tPhase').textContent = T('Przerwano');
@@ -158,6 +177,39 @@
   }
   $('#tStart').onclick = runTest;
   $('#tStop').onclick = () => { if (ctl) ctl.abort(); };
+
+  /* ====================== adres IP ====================== */
+  const cname = (c) => { try { return new Intl.DisplayNames([LANG], { type: 'region' }).of(c) || c; } catch (e) { return c || ''; } };
+  const day = (s) => { const t = Date.parse(s); return Number.isFinite(t) ? new Date(t).toLocaleDateString(LANG === 'zh' ? 'zh-CN' : LANG) : ''; };
+  const rows = (l) => `<dl class="facts">${l.filter((x) => x[1] != null && x[1] !== '' && !(Array.isArray(x[1]) && !x[1].length)).map(([k, v]) => `<div><dt>${T(k)}</dt><dd>${(Array.isArray(v) ? v : [v]).map(esc).join('<br>')}</dd></div>`).join('')}</dl>`;
+  const ownerRows = (o) => (!o ? [] : [['Właściciel sieci', o.owner], ['Kraj rejestracji sieci', o.country ? cname(o.country) : ''], ['Numer sieci', o.asn ? 'AS' + o.asn : ''], ['Zakres adresów', o.net], ['Nazwa adresu', o.host], ['Adres przydzielono', day(o.since)]]);
+  $('#iMine').onclick = async () => {
+    const b = $('#iMine'), out = $('#iMe'); b.disabled = true; out.innerHTML = '<div class="empty">…</div>';
+    try {
+      const l = await S.latency({ count: 3 }), m = l.meta; if (!m || !m.ip) throw new Error('ip');
+      const o = await S.lookupIp(m.ip).catch(() => null), dec = (s) => { try { return decodeURIComponent(escape(s)); } catch (e) { return s; } };
+      out.innerHTML = `<div class="bigip">${esc(m.ip)}</div>` + (o && o.hosting ? `<div class="flag">${T('Wygląda na VPN albo centrum danych, a nie zwykłe łącze domowe.')}</div>` : '') + rows([['Dostawca', o && o.owner], ['Przybliżona lokalizacja', [m.city && dec(m.city), m.country && cname(m.country)].filter(Boolean).join(', ')], ['Numer sieci', o && o.asn ? 'AS' + o.asn : m.asn ? 'AS' + m.asn : ''], ['Nazwa adresu', o && o.host], ['Zakres adresów', o && o.net], ['Najbliższy serwer pomiarowy', m.colo]]);
+    } catch (e) { out.innerHTML = `<div class="bad">${T('Nie udało się pobrać informacji. Sprawdź połączenie z internetem.')}</div>`; }
+    b.disabled = false;
+  };
+  const iErr = (m) => { $('#iErr').textContent = m || ''; $('#iErr').hidden = !m; };
+  $('#iForm').onsubmit = async (e) => {
+    e.preventDefault(); iErr(''); const h = S.hostOf($('#iQ').value), out = $('#iOut'); if (!h) { out.innerHTML = ''; iErr(T('Nieprawidłowy adres.')); return; }
+    $('#iGo').disabled = true; out.innerHTML = '<div class="empty">…</div>';
+    try {
+      if (S.isIp(h)) {
+        const o = await S.lookupIp(h);
+        out.innerHTML = `<div class="bigip">${esc(h)}</div>` + (o.local ? `<div class="flag">${T('To adres z sieci lokalnej (domowej lub firmowej). W internecie nie ma o nim danych.')}</div>` : (o.hosting ? `<div class="flag">${T('Wygląda na serwer albo centrum danych.')}</div>` : '') + rows(ownerRows(o)));
+      } else {
+        const d = await S.lookupHost(h); if (d.missing) { out.innerHTML = ''; iErr(T('Taka domena nie istnieje.')); }
+        else {
+          const paint = (x) => { out.innerHTML = `<div class="bigip">${esc(h)}</div>` + (x && x.cert ? `<div class="flag ${x.cert.ok ? 'good' : ''}">${x.cert.ok ? T('Certyfikat strony jest ważny.') : T('Uwaga: certyfikat strony jest nieprawidłowy.')}</div>` : '') + rows([['Adresy IP', d.ips], ['Domena istnieje od', x && day(x.created)], ['Domena opłacona do', x && day(x.expires)], ['Rejestrator domeny', x && x.registrar], ['Certyfikat wystawił', x && x.cert && x.cert.issuer], ['Certyfikat ważny do', x && x.cert && day(x.cert.to)], ['Oprogramowanie serwera', x && x.server], ['Pocztę obsługuje', d.mx.slice(0, 4)], ['Serwery nazw', d.ns.slice(0, 4)]].concat(ownerRows(d.owner))); };
+          paint(null); if (desktop && window.paker.site) window.paker.site(h).then((x) => { if (S.hostOf($('#iQ').value) === h && x) paint(x); }).catch(() => {});
+        }
+      }
+    } catch (x) { out.innerHTML = ''; iErr(T('Nie udało się pobrać informacji. Sprawdź połączenie z internetem.')); }
+    $('#iGo').disabled = false;
+  };
 
   /* ====================== DNS ====================== */
   const TYPE_NAME = {}; for (const [k, v] of Object.entries(S.TYPES)) TYPE_NAME[v] = k;

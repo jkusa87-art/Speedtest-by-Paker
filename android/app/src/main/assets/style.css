@@ -157,3 +157,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 :root[data-theme="light"] { --acc:#1556a5; --mut:#475569; }
 :root[data-theme="light"] .btn.pri, :root[data-theme="light"] .vtab.on,
 :root[data-theme="light"] .seg button.on, :root[data-theme="light"] .chip.on { color:#fff; }
+
+/* licznik ze wskazówką i zakładka „Adres IP” */
+.testgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.25fr);gap:18px;align-items:center}
+.testgrid .gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.dialbox{text-align:center}
+#dial{display:block;width:min(100%,430px);margin:0 auto}#dial path{fill:none}#dial .dbg{stroke:var(--panel2);stroke-width:16;stroke-linecap:round}#dial .dfg{stroke:var(--acc);stroke-width:16;transition:stroke-dasharray .35s ease-out}
+#dial .dt{stroke:var(--mut);stroke-width:2}#dial text{fill:var(--mut);font-size:12px;text-anchor:middle}#needle{transform-box:view-box;transform-origin:160px 150px;transition:transform .35s ease-out}#dial #needle path{fill:#ff8a1f}#dial .hub{fill:var(--txt)}
+.dval{margin-top:-34px}.dval b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.dval span{color:var(--mut)}#tPhase{min-height:28px;padding:4px 0}
+@media(prefers-reduced-motion:reduce){#needle,#dial .dfg{transition:none}}@media(max-width:800px){.testgrid{grid-template-columns:1fr;gap:8px}#dial{width:min(100%,300px)}.dval{margin-top:-26px}.dval b{font-size:36px}.tabsbar{overflow-x:auto}.mtab{padding:8px 12px}}
+.bigip{font-size:22px;font-weight:600;margin:10px 0 8px;overflow-wrap:anywhere}#iMe .bigip{margin-top:0}.facts{margin:0}.facts div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.facts dt{color:var(--mut)}.facts dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
+.flag{margin:0 0 8px;padding:7px 10px;border-radius:8px;border:1px solid var(--warn)}.flag.good{border-color:var(--ok)}

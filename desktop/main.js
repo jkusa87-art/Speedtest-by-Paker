@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, net, shell, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -120,6 +120,8 @@ else {
     if (last.ok) last.count = 5;
     return last;
   });
+  /* publiczne dane o stronie: rejestr domen (RDAP), certyfikat i nagłówek serwera */
+  ipcMain.handle('siteInfo', async (e, host) => { if (!trusted(e) || !B.hostOf(host) || B.isIp(host)) return null; return require('./site.js')(host, (u, o) => net.fetch(u, o)); });
   ipcMain.handle('netCancel', (e) => { if (trusted(e) && netProc) { try { netProc.kill(); } catch (x) { /* już zakończony */ } return true; } return false; });
 
   app.whenReady().then(() => {
