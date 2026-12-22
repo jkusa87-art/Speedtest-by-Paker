@@ -1,5 +1,7 @@
 # Speedtest by Paker / Speedtest by Paker — sprawdzi, jak szybki jest internet
 
+[English](README.en.md)
+
 Test prędkości internetu z rodziny Paker.
 
 | Funkcja | Windows / Linux | Android | Strona |
