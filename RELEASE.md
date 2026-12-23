@@ -1,5 +1,5 @@
-## 0.2.2
+## 0.2.3
 
-Na telefonie trzymanym bokiem ekran startowy mieści się w całości i nic nie jest ucięte. Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
+Pasek na dole: ikona, nazwa programu i „Zobacz na PakerSoft.com” razem na środku, bez opisu, tak samo w pionie i w poziomie.
 
-On a phone held sideways the start screen fits completely and nothing is cut off. The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
+The bar at the bottom shows the icon, the program name and “See on PakerSoft.com” together in the centre, without a description, both upright and sideways.
