@@ -8,3 +8,4 @@ contextBridge.exposeInMainWorld('paker', {
   netCancel: () => ipcRenderer.invoke('netCancel'),
   onNet: (cb) => { ipcRenderer.on('net-line', (_e, l) => { if (typeof cb === 'function') cb(l); }); },
 });
+contextBridge.exposeInMainWorld('pakerFolder', (a) => ipcRenderer.invoke('paker-folder', a));
