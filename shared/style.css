@@ -167,3 +167,6 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){#needle,#dial .dfg{transition:none}}@media(max-width:800px){.testgrid{grid-template-columns:1fr;gap:8px}#dial{width:min(100%,300px)}.dval{margin-top:-26px}.dval b{font-size:36px}.tabsbar{overflow-x:auto}.mtab{padding:8px 12px}}
 .bigip{font-size:22px;font-weight:600;margin:10px 0 8px;overflow-wrap:anywhere}#iMe .bigip{margin-top:0}.facts{margin:0}.facts div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.facts dt{color:var(--mut)}.facts dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
 .flag{margin:0 0 8px;padding:7px 10px;border-radius:8px;border:1px solid var(--warn)}.flag.good{border-color:var(--ok)}
+
+/* telefon trzymany bokiem: licznik i wyniki obok siebie, w całości na ekranie */
+@media (max-height:480px) and (min-width:560px){.testgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;align-items:start}#chart{height:64px}#dial{width:min(100%,210px)}.dval{margin-top:-24px}.dval b{font-size:28px}#tPhase{min-height:0;padding:0}.gauge{padding:6px 12px}.gauge .v{font-size:22px}.gauges{gap:8px}}
