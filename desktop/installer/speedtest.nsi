@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Speedtest by Paker"
 !define EXE "Speedtest by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.2.3"
+  !define VERSION "0.2.4"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
