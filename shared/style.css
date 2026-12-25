@@ -146,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .flist li{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 .flist .k{color:var(--mut);font-size:12px;white-space:nowrap}
 .path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,Consolas,"DejaVu Sans Mono",monospace}
-.termout{margin:10px 0 0;max-height:300px;overflow:auto;background:#0b101a;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;word-break:break-all}
+.termout{margin:10px 0 0;max-height:300px;overflow:auto;background:#0b101a;color:#e7ecf6;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;word-break:break-all}
 .htab{width:100%;border-collapse:collapse}
 .htab th{color:var(--mut);font-weight:600;font-size:12px;text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
 .htab td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -203,3 +203,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   html body header :is(small, .brand p), html body header [data-tag]::after { content: attr(data-tag); display: block !important; font-size: 12px !important; font-weight: 400 !important; line-height: 1.25 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
 }
 /* <<< telefon trzymany bokiem */
+
+/* instrukcja „Jak to działa” – nad belką (1500) i ikonami (2000) */
+.guide{position:fixed;inset:0;z-index:2100;background:#0009;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.gbox{width:min(960px,100%);height:min(700px,100%);box-sizing:border-box;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:14px}
+.ghead{display:flex;align-items:center;justify-content:space-between}.ghead h2{margin:0;font-size:17px}
+.guide iframe{flex:1;min-height:0;width:100%;border:0}.toast{z-index:2200}
+/* telefon: zakładki i „Jak to działa” w dwóch rzędach, bez ucinania z prawej */
+@media(max-width:700px) and (orientation:portrait){.tabsbar{flex-wrap:wrap;gap:2px 4px}.tabsbar .mtab{white-space:nowrap;padding:8px 12px}}

@@ -40,6 +40,7 @@
     <button class="mtab" id="tabDns" role="tab" aria-selected="false">DNS</button>
     <button class="mtab" id="tabPing" role="tab" aria-selected="false">Ping</button>
     <button class="mtab" id="tabHist" role="tab" aria-selected="false">${T('Historia')}</button>
+    <button class="mtab" id="howTo" type="button">${T('Jak to działa')}</button>
   </nav>
 
   <div class="page" id="pgTest">
@@ -290,4 +291,16 @@
     if (ok) toast(T('Zapisano'));
   };
   window.pakerPause = () => { if (ctl) ctl.abort(); };
+
+  /* ====================== instrukcja „Jak to działa” (wspólna: pakersoft.com/pomoc) ====================== */
+  $('#howTo').onclick = () => {
+    const title = T('Jak to działa');
+    if (!navigator.onLine) { toast(T('Do obejrzenia instrukcji potrzebny jest internet.')); return; }
+    const g = { pgIp: 1, pgDns: 3, pgPing: 3, pgHist: 2 }[($('.page:not([hidden])') || {}).id] || 0;
+    const d = document.createElement('div'); d.className = 'guide'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<div class="gbox"><div class="ghead"><h2>${title}</h2><button class="btn sm" aria-label="${T('Zamknij')}">✕</button></div><iframe title="${title}" src="https://pakersoft.com/pomoc/?app=speedtest&amp;embed=1&amp;g=${g}&amp;lang=${LANG}&amp;theme=${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}"></iframe></div>`;
+    const key = (e) => { if (e.key === 'Escape') close(); }, close = () => { d.remove(); document.removeEventListener('keydown', key); $('#howTo').focus(); };
+    document.addEventListener('keydown', key); d.onclick = (e) => { if (e.target === d || e.target.closest('.ghead .btn')) close(); };
+    document.body.appendChild(d); $('.ghead .btn', d).focus();
+  };
 })();

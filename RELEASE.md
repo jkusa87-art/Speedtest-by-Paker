@@ -1,5 +1,5 @@
-## 0.2.10
+## 0.2.11
 
-Obsługa pilota telewizora: strzałki przechodzą po przyciskach, pomarańczowa ramka pokazuje, gdzie jesteś, a program ma kafelek na ekranie głównym Android TV. Koperta „Prześlij uwagi” jest dokładnie na środku kółka.
+Nowy przycisk „Jak to działa”: krótkie instrukcje na ekranach programu, do przeczytania albo obejrzenia. Wynik polecenia ping jest czytelny w jasnym motywie. Na telefonie wszystkie zakładki mieszczą się na ekranie.
 
-TV remote support: arrows move between buttons, an orange frame shows where you are, and the app has a tile on the Android TV home screen. The “Send feedback” envelope is exactly in the middle of its circle.
+New “How it works” button: short guides on the app’s own screens, to read or watch. The ping output is readable in the light theme. On a phone all tabs fit on the screen.
