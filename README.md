@@ -25,6 +25,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 | System | Plik |
 |---|---|
 | **Windows 10 i 11** | [`Speedtest-Windows.exe`](https://github.com/jkusa87-art/Speedtest-by-Paker/releases/latest/download/Speedtest-Windows.exe) |
+| **Windows 7, 8.1 i komputery 32-bitowe** (wersja testowa) | [`Speedtest-Windows7.exe`](https://github.com/jkusa87-art/Speedtest-by-Paker/releases/latest/download/Speedtest-Windows7.exe) |
 | **Android** | [`Speedtest-Android.apk`](https://github.com/jkusa87-art/Speedtest-by-Paker/releases/latest/download/Speedtest-Android.apk) |
 | **Linux** | [`Speedtest-Linux.AppImage`](https://github.com/jkusa87-art/Speedtest-by-Paker/releases/latest/download/Speedtest-Linux.AppImage) |
 

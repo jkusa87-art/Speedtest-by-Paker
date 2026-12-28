@@ -1,5 +1,6 @@
-const { app, BrowserWindow, ipcMain, Menu, net, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session } = require('electron');
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
+const fetchNet = require('./starsze.js'); // Electron 22 w wydaniu dla starszych Windows
 const path = require('path');
 const saveDir = require('./paker-folder')('Speedtest', 'Speedtest'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const fs = require('fs');
@@ -123,7 +124,7 @@ else {
     return last;
   });
   /* publiczne dane o stronie: rejestr domen (RDAP), certyfikat i nagłówek serwera */
-  ipcMain.handle('siteInfo', async (e, host) => { if (!trusted(e) || !B.hostOf(host) || B.isIp(host)) return null; return require('./site.js')(host, (u, o) => net.fetch(u, o)); });
+  ipcMain.handle('siteInfo', async (e, host) => { if (!trusted(e) || !B.hostOf(host) || B.isIp(host)) return null; return require('./site.js')(host, fetchNet); });
   ipcMain.handle('netCancel', (e) => { if (trusted(e) && netProc) { try { netProc.kill(); } catch (x) { /* już zakończony */ } return true; } return false; });
 
   app.whenReady().then(() => {
