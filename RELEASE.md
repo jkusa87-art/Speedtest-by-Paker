@@ -1,5 +1,5 @@
-## 0.2.12
+## 0.2.13
 
-Na telewizorze klawiatura ekranowa otwiera się dopiero po naciśnięciu OK na polu tekstowym, a zaznaczenie zaczyna się od treści, nie od górnej belki.
+Gdy pojawi się nowa wersja, program zapyta: „Aktualizuj” albo „Pomiń”. Pominięta wersja już nie wraca, a o następnej program zapyta znowu.
 
-On a TV the on-screen keyboard opens only after pressing OK on a text field, and the selection starts with the content instead of the top bar.
+When a new version is out, the program asks: “Update” or “Skip”. A skipped version does not come back, and the program asks again about the next one.
