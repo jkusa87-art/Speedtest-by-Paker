@@ -158,18 +158,32 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 :root[data-theme="light"] .btn.pri, :root[data-theme="light"] .vtab.on,
 :root[data-theme="light"] .seg button.on, :root[data-theme="light"] .chip.on { color:#fff; }
 
+/* barwy z ikony: błękit jako akcent, pomarańcz na głównych przyciskach */
+:root{--acc:#35c8ec}:root[data-theme="light"]{--acc:#0b6e88}
+.btn.pri,:root[data-theme="light"] .btn.pri{background:#f97316;border-color:#f97316;color:#160c03}.btn.pri:hover{background:#ea580c}
+
 /* licznik ze wskazówką i zakładka „Adres IP” */
-.testgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.25fr);gap:18px;align-items:center}
+.testgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
 .testgrid .gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.dialbox{text-align:center}
-#dial{display:block;width:min(100%,430px);margin:0 auto}#dial path{fill:none}#dial .dbg{stroke:var(--panel2);stroke-width:16;stroke-linecap:round}#dial .dfg{stroke:var(--acc);stroke-width:16;transition:stroke-dasharray .35s ease-out}
-#dial .dt{stroke:var(--mut);stroke-width:2}#dial text{fill:var(--mut);font-size:12px;text-anchor:middle}#needle{transform-box:view-box;transform-origin:160px 150px;transition:transform .35s ease-out}#dial #needle path{fill:#ff8a1f}#dial .hub{fill:var(--txt)}
-.dval{margin-top:-34px}.dval b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.dval span{color:var(--mut)}#tPhase{min-height:28px;padding:4px 0}
-@media(prefers-reduced-motion:reduce){#needle,#dial .dfg{transition:none}}@media(max-width:800px){.testgrid{grid-template-columns:1fr;gap:8px}#dial{width:min(100%,300px)}.dval{margin-top:-26px}.dval b{font-size:36px}.tabsbar{overflow-x:auto}.mtab{padding:8px 12px}}
+#dial{display:block;width:min(100%,500px,max(260px,calc(100vh - 330px)));margin:0 auto;border-radius:50%;filter:drop-shadow(0 12px 22px #0005)}
+#dial .ring{fill:none;stroke:#35d3f5;stroke-width:2.5}#dial .dbg,#dial .dfg{fill:none;stroke-width:12}#dial .dbg{stroke:#ffffff12;stroke-linecap:round}#dial .dfg{stroke:url(#dgArc);transition:stroke-dasharray .35s ease-out}
+#dial .dt{stroke:#35d3f5;stroke-width:2;opacity:.65}#dial .dt.big{stroke-width:5;opacity:1}
+#dial text{text-anchor:middle;font-family:inherit}#dial .dl{fill:#c9d5e4;font-size:15px;font-weight:600}#dial .du{fill:#8fa0b6;font-size:15px}#dialV{fill:#fff;font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+#needle{transform-box:view-box;transform-origin:200px 200px;transition:transform .35s ease-out}#needle .nb{fill:#ff6a24}#needle .nc{fill:#7be4fb}#dial .hub{fill:#1b2027;stroke:#35d3f5;stroke-width:3}
+#tPhase{min-height:28px;padding:10px 0 0;font-size:14px}
+/* wyniki i wykres: ciemne wyświetlacze jak tarcza licznika, w obu motywach */
+.testside .gauge,#chart{background:linear-gradient(145deg,#232932,#11151a);border:1px solid #3b434e;color:#fff}
+.testside .gauge{position:relative;overflow:hidden;padding:14px 18px 14px 20px}.testside .gauge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#35d3f5}
+.testside #gDown::before,.testside #gUp::before{background:#ff6a24}.testside .gauge .gl,.testside .gauge .u{color:#a3b1c4}
+.testside .gauge.live{border-color:#35d3f5;box-shadow:0 0 0 1px #35d3f5,0 0 18px #35d3f555}
+#chart .cgrid{stroke:#ffffff14;stroke-width:1;fill:none;vector-effect:non-scaling-stroke}#chartLine{fill:none;stroke:#ff7a33;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}#chartFill{fill:#ff6a2438}
+#tStart{padding:11px 26px;font-size:16px;border-radius:10px}#tStop{padding:11px 26px}
+@media(prefers-reduced-motion:reduce){#needle,#dial .dfg{transition:none}}@media(max-width:800px){.testgrid{grid-template-columns:1fr;gap:8px}#dial{width:min(100%,300px)}.tabsbar{overflow-x:auto}.mtab{padding:8px 12px}}
 .bigip{font-size:22px;font-weight:600;margin:10px 0 8px;overflow-wrap:anywhere}#iMe .bigip{margin-top:0}.facts{margin:0}.facts div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}.facts dt{color:var(--mut)}.facts dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
 .flag{margin:0 0 8px;padding:7px 10px;border-radius:8px;border:1px solid var(--warn)}.flag.good{border-color:var(--ok)}
 
 /* telefon trzymany bokiem: licznik i wyniki obok siebie, w całości na ekranie */
-@media (max-height:480px) and (min-width:560px){.testgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;align-items:start}#chart{height:64px}#dial{width:min(100%,210px)}.dval{margin-top:-24px}.dval b{font-size:28px}#tPhase{min-height:0;padding:0}.gauge{padding:6px 12px}.gauge .v{font-size:22px}.gauges{gap:8px}}
+@media (max-height:480px) and (min-width:560px){.testgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;align-items:start}#chart{height:64px}#dial{width:min(100%,220px,calc(100vh - 165px))}#tPhase{min-height:0;padding:4px 0 0;font-size:12px}#tStart,#tStop{padding:7px 16px;font-size:14px}.gauge{padding:6px 12px}.gauge .v{font-size:22px}.gauges{gap:8px}}
 /* >>> telefon trzymany bokiem – standard Paker, wspolne/poziom.py */
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
   header { height: 44px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 10px !important; flex-wrap: nowrap !important; gap: 9px; align-items: center; }

@@ -24,9 +24,30 @@
     { id: 'cf', name: 'Cloudflare', url: 'https://speed.cloudflare.com/__down?bytes=0' },
     { id: 'gg', name: 'Google DNS', url: 'https://dns.google/' },
   ];
-  /* licznik: łuk 240°, środek (160,150) */
-  const polar = (f, r) => { const a = (-120 + 240 * f - 90) * Math.PI / 180; return [+(160 + r * Math.cos(a)).toFixed(1), +(150 + r * Math.sin(a)).toFixed(1)]; };
-  const arc = (a, b) => { const [x, y] = polar(a, 128), [c, d] = polar(b, 128); return `M${x} ${y}A128 128 0 ${b - a > 0.75 ? 1 : 0} 1 ${c} ${d}`; };
+  /* licznik jak na ikonie programu: metalowa obudowa, ciemna tarcza, błękitne podziałki, pomarańczowy łuk i wskazówka; łuk 240°, środek (200,200) */
+  const polar = (f, r) => { const a = (-120 + 240 * f - 90) * Math.PI / 180; return [+(200 + r * Math.cos(a)).toFixed(1), +(200 + r * Math.sin(a)).toFixed(1)]; };
+  const arc = (r) => { const [x, y] = polar(0, r), [c, d] = polar(1, r); return `M${x} ${y}A${r} ${r} 0 1 1 ${c} ${d}`; };
+  const tick = (f, out, inn, cls) => { const [a, b] = polar(f, out), [c, d] = polar(f, inn); return `<line class="${cls}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; };
+  const steps = S.DIAL.length - 1;
+  const dialSvg = `<svg id="dial" viewBox="0 0 400 400" role="img" aria-label="${T('Licznik prędkości')}">
+    <defs>
+      <linearGradient id="dgMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d939b"/><stop offset=".28" stop-color="#3b3f45"/><stop offset=".62" stop-color="#1f2226"/><stop offset="1" stop-color="#6d737b"/></linearGradient>
+      <linearGradient id="dgRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17191d"/><stop offset="1" stop-color="#565c64"/></linearGradient>
+      <radialGradient id="dgFace" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#2a3038"/><stop offset=".6" stop-color="#161a20"/><stop offset="1" stop-color="#0c0f13"/></radialGradient>
+      <linearGradient id="dgHub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".5" stop-color="#2d3136"/><stop offset="1" stop-color="#5a6068"/></linearGradient>
+      <linearGradient id="dgArc" gradientUnits="userSpaceOnUse" x1="60" y1="300" x2="340" y2="120"><stop offset="0" stop-color="#ff8f3c"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient>
+      <filter id="dgGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <circle cx="200" cy="200" r="197" fill="url(#dgMetal)"/><circle cx="200" cy="200" r="183" fill="url(#dgRim)"/><circle cx="200" cy="200" r="177" fill="url(#dgFace)"/>
+    <circle class="ring" cx="200" cy="200" r="171" filter="url(#dgGlow)"/>
+    <path class="dbg" d="${arc(151)}"/><path class="dfg" id="dialArc" d="${arc(151)}" pathLength="1000" stroke-dasharray="0 1000" filter="url(#dgGlow)"/>
+    ${Array.from({ length: steps * 5 + 1 }, (_, i) => tick(i / (steps * 5), 137, i % 5 ? 129 : 121, i % 5 ? 'dt' : 'dt big')).join('')}
+    ${S.DIAL.map((v, i) => { const [x, y] = polar(i / steps, 101); return `<text class="dl" x="${x}" y="${y + 5}">${v}</text>`; }).join('')}
+    <circle cx="200" cy="200" r="38" fill="url(#dgHub)"/><circle cx="200" cy="200" r="30" fill="#15181d"/>
+    <g id="needle"><path class="nb" d="M191 214 186 232 200 240 214 232 209 214 204 74 200 64 196 74z"/><path class="nc" d="M197 196 199 92 201 92 203 196z"/></g>
+    <circle cx="200" cy="200" r="17" fill="url(#dgHub)"/><circle class="hub" cx="200" cy="200" r="12"/>
+    <text id="dialV" x="200" y="305">–</text><text class="du" x="200" y="329">Mb/s</text>
+  </svg>`;
   $('#app').innerHTML = `
   <header>
     <img class="logo" src="icon.png" alt="">
@@ -46,8 +67,8 @@
   <div class="page" id="pgTest">
     <section class="card" style="grid-column:1/-1"><div class="pad">
       <div class="testgrid"><div class="dialbox">
-      <svg id="dial" viewBox="0 0 320 226" role="img" aria-label="${T('Licznik prędkości')}"><path class="dbg" d="${arc(0, 1)}"/><path class="dfg" id="dialArc" d="${arc(0, 1)}" pathLength="1000" stroke-dasharray="0 1000"/>${S.DIAL.map((v, i) => { const [x, y] = polar(i / (S.DIAL.length - 1), 96), [a, b] = polar(i / (S.DIAL.length - 1), 117), [c, d] = polar(i / (S.DIAL.length - 1), 110); return `<line class="dt" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/><text x="${x}" y="${y + 4}">${v}</text>`; }).join('')}<g id="needle"><path d="M154 150 160 54 166 150z"/></g><circle class="hub" cx="160" cy="150" r="11"/></svg>
-      <div class="dval"><b id="dialV">–</b> <span>Mb/s</span></div><div class="note" id="tPhase" aria-live="polite"></div>
+      ${dialSvg}
+      <div class="note" id="tPhase" aria-live="polite"></div>
       </div><div class="testside">
       <div class="gauges">
         <div class="gauge" id="gDown"><span class="gl">${T('Pobieranie')}</span><b class="v">–</b><span class="u">Mb/s</span></div>
@@ -55,7 +76,7 @@
         <div class="gauge" id="gLat"><span class="gl">${T('Opóźnienie')}</span><b class="v">–</b><span class="u">ms</span></div>
         <div class="gauge" id="gJit"><span class="gl">${T('Drgania (jitter)')}</span><b class="v">–</b><span class="u">ms</span></div>
       </div>
-      <svg id="chart" viewBox="0 0 600 110" preserveAspectRatio="none" role="img" aria-label="${T('Wykres prędkości')}"><polyline id="chartLine" fill="none" stroke="var(--acc)" stroke-width="2" points=""/></svg>
+      <svg id="chart" viewBox="0 0 600 110" preserveAspectRatio="none" role="img" aria-label="${T('Wykres prędkości')}"><path class="cgrid" d="M0 27.5H600M0 55H600M0 82.5H600"/><polygon id="chartFill" points=""/><polyline id="chartLine" points=""/></svg>
       <div class="row">
         <button class="btn pri" id="tStart">${T('Rozpocznij test')}</button>
         <button class="btn danger" id="tStop" hidden>${T('Stop')}</button>
@@ -135,9 +156,11 @@
   const setSpeed = (id, v) => { gv(id, S.fmtSpeed(v)); setDial(v); };
   setDial(null);
   function drawChart() {
-    if (series.length < 2) { $('#chartLine').setAttribute('points', ''); return; }
-    const tmax = series[series.length - 1].t || 1, vmax = Math.max.apply(null, series.map((p) => p.v)) * 1.15 || 1;
-    $('#chartLine').setAttribute('points', series.map((p) => (p.t / tmax * 600).toFixed(1) + ',' + (108 - p.v / vmax * 104).toFixed(1)).join(' '));
+    if (series.length < 2) { $('#chartLine').setAttribute('points', ''); $('#chartFill').setAttribute('points', ''); return; }
+    const t0 = series[0].t, tmax = series[series.length - 1].t - t0 || 1, vmax = Math.max.apply(null, series.map((p) => p.v)) * 1.15 || 1;
+    const line = series.map((p) => ((p.t - t0) / tmax * 600).toFixed(1) + ',' + (108 - p.v / vmax * 104).toFixed(1)).join(' ');
+    $('#chartLine').setAttribute('points', line);
+    $('#chartFill').setAttribute('points', '0,110 ' + line + ' 600,110');
   }
   const tErr = (m) => { $('#tErr').textContent = m || ''; $('#tErr').hidden = !m; };
   function setRunning(on) {

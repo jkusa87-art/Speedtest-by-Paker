@@ -1,5 +1,5 @@
-## 0.2.16
+## 0.2.17
 
-Nowa ikona i animacja programu. Działanie bez zmian.
+Nowy wygląd, taki jak ikona programu: licznik z metalową obudową, błękitną podziałką i pomarańczową wskazówką, ciemne wyświetlacze wyników i czytelniejszy wykres.
 
-New app icon and animation. The app works as before.
+A new look that matches the app icon: a dial with a metal case, blue scale and orange needle, dark result displays and a clearer chart.
