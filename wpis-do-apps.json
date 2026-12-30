@@ -7,7 +7,7 @@
   "silentArgs": "/S",
   "uninstallKey": "PakerSpeedtest",
   "exe": "Speedtest by Paker.exe",
-  "icon": "https://jkusa87-art.github.io/img/speedtest.png",
+  "icon": "https://pakersoft.com/img/speedtest-original-f01.png",
   "page": "https://jkusa87-art.github.io/Speedtest-by-Paker/",
   "web": "https://jkusa87-art.github.io/Speedtest-by-Paker/",
   "android": {
