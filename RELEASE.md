@@ -1,5 +1,5 @@
-## 0.2.17
+## 0.2.18
 
-Nowy wygląd, taki jak ikona programu: licznik z metalową obudową, błękitną podziałką i pomarańczową wskazówką, ciemne wyświetlacze wyników i czytelniejszy wykres.
+Program ma teraz te same kolory co pakersoft.com i pozostałe programy Paker: ten sam pomarańczowy, to samo jasne i ciemne tło. Działanie i Twoje ustawienia się nie zmieniły.
 
-A new look that matches the app icon: a dial with a metal case, blue scale and orange needle, dark result displays and a clearer chart.
+The program now uses the same colors as pakersoft.com and the other Paker programs: the same orange and the same light and dark backgrounds. How it works and your settings have not changed.
